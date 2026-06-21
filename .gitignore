@@ -1,0 +1,9 @@
+# Mac system files
+.DS_Store
+
+# Python caching
+__pycache__/
+*.pyc
+
+# Ignore Zotero database lock files if they happen to copy over
+*.sqlite-journal
