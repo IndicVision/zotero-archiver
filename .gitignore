@@ -1,9 +1,15 @@
-# Mac system files
-.DS_Store
-
-# Python caching
+# Python virtual environment
+venv/
+.venv/
 __pycache__/
-*.pyc
 
-# Ignore Zotero database lock files if they happen to copy over
+# Secret configuration
+.env
+
+# Zotero Data (Safety first)
+*.sqlite
 *.sqlite-journal
+Zotero_Archive/
+
+# System files
+.DS_Store

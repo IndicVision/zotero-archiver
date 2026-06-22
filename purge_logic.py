@@ -1,25 +1,24 @@
 import os
 import sqlite3
 import shutil
+from dotenv import load_dotenv
+
+# Load configuration from .env
+load_dotenv()
 
 # ==============================================================================
-# USER CONFIGURATION
-# Modify these parameters before running the script.
+# CONFIGURATION LOADER
+# Pulls values from .env to keep the script generic and sharable.
 # ==============================================================================
 
-# 1. The exact name of the collection(s) you want to KEEP active on this device.
-#    Note: This is strictly case-sensitive and must match your Zotero sidebar.
-KEEP_LIST = ["Plasticity and fracture", "Advanced material testing"]
+# 1. Parse the comma-separated list into a Python list
+KEEP_COLLECTIONS_STR = os.getenv("ZOTERO_KEEP_COLLECTIONS", "")
+KEEP_LIST = [item.strip() for item in KEEP_COLLECTIONS_STR.split(",") if item.strip()]
 
-# 2. Path to your local Zotero storage folder (Default path for macOS shown below).
-#    Replace 'YOUR_USERNAME' with your actual computer username.
-ZOTERO_STORAGE = "/Users/shankar/Zotero/storage"
-
-# 3. Path to your local Zotero SQLite database file.
-ZOTERO_DB = "/Users/shankar/Zotero/zotero.sqlite"
-
-# 4. Target directory where non-active folders will be securely archived.
-ARCHIVE_DIR = "/Users/shankar/Documents/Zotero_Archive"
+# 2. Paths
+ZOTERO_STORAGE = os.getenv("ZOTERO_STORAGE_PATH")
+ZOTERO_DB = os.getenv("ZOTERO_DB_PATH")
+ARCHIVE_DIR = os.getenv("ZOTERO_ARCHIVE_PATH")
 
 # ==============================================================================
 
@@ -56,6 +55,11 @@ def get_keys(db, collections):
 
 def sync_to_archive():
     """Executes the state-based pruning and archival protocol."""
+    # Ensure environment variables were loaded
+    if not all([ZOTERO_STORAGE, ZOTERO_DB, ARCHIVE_DIR]):
+        print("Error: Missing Zotero paths in .env file.")
+        return
+
     if not os.path.exists(ARCHIVE_DIR):
         os.makedirs(ARCHIVE_DIR)
         
